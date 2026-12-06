@@ -78,6 +78,14 @@ During setup, the following issues were encountered:
 3. **Promtail connection error:** Promtail temporarily failed to resolve Loki while Loki was restarting. Log forwarding worked after Loki became available.
 4. **Grafana query error:** An initial instant query was rejected because log queries require a range query. The query was corrected in Grafana Explore.
 
+## 6. Screenshot Evidence
+
+The Grafana Explore screenshot below shows the NGINX access log for the deliberately generated HTTP 404 request.
+
+Screenshot location:
+
+`docs/screenshots/grafana-loki-logs.png`
+
 
 ## 7. Conclusion
 
