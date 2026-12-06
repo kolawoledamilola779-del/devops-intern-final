@@ -1,0 +1,43 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: nginx-app
+
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+
+    relabel_configs:
+      # Keep only the NGINX application container managed by Nomad.
+      - source_labels: [__meta_docker_container_name]
+        regex: /nginx-.*
+        action: keep
+
+      # Remove the leading slash from the Docker container name.
+      - source_labels: [__meta_docker_container_name]
+        regex: /(.*)
+        target_label: container
+        replacement: $1
+
+      # Identify this log collection job.
+      - target_label: job
+        replacement: nginx-app
+
+      # Extract the Nomad allocation ID from the Docker label.
+      - source_labels: [__meta_docker_container_label_com_hashicorp_nomad_alloc_id]
+        target_label: nomad_alloc_id
+
+      # Identify whether the log came from stdout or stderr.
+      - source_labels: [__meta_docker_container_log_stream]
+        target_label: stream
+
+    pipeline_stages:
+      - docker: {}
